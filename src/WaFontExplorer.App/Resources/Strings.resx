@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="AppTitle" xml:space="preserve"><value>WaFont Explorer</value></data>
+
+  <data name="FileMenu" xml:space="preserve"><value>_File</value></data>
+  <data name="FileExportFavoritesMenuItem" xml:space="preserve"><value>_Export favorites...</value></data>
+  <data name="FileImportFavoritesMenuItem" xml:space="preserve"><value>_Import favorites...</value></data>
+  <data name="FileResetPreviewMenuItem" xml:space="preserve"><value>_Reset preview settings</value></data>
+  <data name="FileExitMenuItem" xml:space="preserve"><value>E_xit</value></data>
+
+  <data name="ExportFavoritesDialogTitle" xml:space="preserve"><value>Export favorites</value></data>
+  <data name="ImportFavoritesDialogTitle" xml:space="preserve"><value>Import favorites</value></data>
+  <data name="FavoritesFileTypeText" xml:space="preserve"><value>Text file</value></data>
+
+  <data name="PresetMixed" xml:space="preserve"><value>Default (Mixed)</value></data>
+  <data name="PresetEnglishPangram" xml:space="preserve"><value>English pangram</value></data>
+  <data name="PresetIroha" xml:space="preserve"><value>Iroha</value></data>
+  <data name="PresetHiraganaAll" xml:space="preserve"><value>Hiragana (all)</value></data>
+  <data name="PresetKatakanaAll" xml:space="preserve"><value>Katakana (all)</value></data>
+  <data name="PresetDigitsSymbols" xml:space="preserve"><value>Digits &amp; symbols</value></data>
+  <data name="PresetLoremIpsum" xml:space="preserve"><value>Lorem ipsum</value></data>
+  <data name="PresetCustom" xml:space="preserve"><value>Custom</value></data>
+
+  <data name="MetaDroppedFont" xml:space="preserve"><value>Dropped (not installed)</value></data>
+
+  <data name="CopyFamilyNameMenu" xml:space="preserve"><value>Copy family name</value></data>
+  <data name="CopyFullNameMenu" xml:space="preserve"><value>Copy full name</value></data>
+
+  <data name="HelpMenu" xml:space="preserve"><value>_Help</value></data>
+  <data name="HelpAboutMenuItem" xml:space="preserve"><value>_About...</value></data>
+  <data name="HelpLanguageMenu" xml:space="preserve"><value>_Language</value></data>
+  <data name="LanguageAuto" xml:space="preserve"><value>_Auto</value></data>
+  <data name="LanguageEnglish" xml:space="preserve"><value>_English</value></data>
+  <data name="LanguageJapanese" xml:space="preserve"><value>_日本語</value></data>
+
+  <data name="HelpThemeMenu" xml:space="preserve"><value>_Theme</value></data>
+  <data name="ThemeAuto" xml:space="preserve"><value>_Auto</value></data>
+  <data name="ThemeLight" xml:space="preserve"><value>_Light</value></data>
+  <data name="ThemeDark" xml:space="preserve"><value>_Dark</value></data>
+
+  <data name="FilterLabel" xml:space="preserve"><value>Filter:</value></data>
+  <data name="FilterWatermark" xml:space="preserve"><value>Type to filter font names...</value></data>
+  <data name="ClearButton" xml:space="preserve"><value>Clear</value></data>
+  <data name="MonospaceCheckBox" xml:space="preserve"><value>Monospace</value></data>
+  <data name="JapaneseCheckBox" xml:space="preserve"><value>Japanese</value></data>
+
+  <data name="SampleLabel" xml:space="preserve"><value>Sample:</value></data>
+  <data name="SizeLabel" xml:space="preserve"><value>Size:</value></data>
+  <data name="StyleLabel" xml:space="preserve"><value>Style:</value></data>
+  <data name="StyleRegular" xml:space="preserve"><value>Regular</value></data>
+  <data name="StyleBold" xml:space="preserve"><value>Bold</value></data>
+  <data name="StyleItalic" xml:space="preserve"><value>Italic</value></data>
+  <data name="StyleBoldItalic" xml:space="preserve"><value>Bold + Italic</value></data>
+  <data name="ForegroundLabel" xml:space="preserve"><value>Fg:</value></data>
+  <data name="BackgroundLabel" xml:space="preserve"><value>Bg:</value></data>
+
+  <data name="FontCountFormat" xml:space="preserve"><value>Font Count: {0}</value></data>
+  <data name="FavoritesFormat" xml:space="preserve"><value>Favorites: {0}</value></data>
+
+  <data name="MetaMonospace" xml:space="preserve"><value>Monospace</value></data>
+  <data name="MetaJapaneseAvailable" xml:space="preserve"><value>Japanese available</value></data>
+
+  <data name="DetailWindowTitle" xml:space="preserve"><value>Font Detail</value></data>
+  <data name="UnicodeLabel" xml:space="preserve"><value>Unicode (hex):</value></data>
+  <data name="InsertButton" xml:space="preserve"><value>Insert</value></data>
+  <data name="CloseButton" xml:space="preserve"><value>Close</value></data>
+
+  <data name="AboutWindowTitle" xml:space="preserve"><value>About WaFont Explorer</value></data>
+  <data name="AboutVersionFormat" xml:space="preserve"><value>ver.{0}</value></data>
+  <data name="AboutHomepageUrl" xml:space="preserve"><value>https://hibara.jp/software/wafontexplorer/</value></data>
+  <data name="AboutCreditsHeader" xml:space="preserve"><value>Credits</value></data>
+  <data name="AboutCreditsBody" xml:space="preserve"><value>This project was created based on a product by Jun Hosokawa (MIT License). The port to this application (.NET 10 + Avalonia UI) was intended to reproduce the original behavior, and the original Delphi source code is provided below as-is.</value></data>
+  <data name="AboutOriginalProjectLabel" xml:space="preserve"><value>Original project: </value></data>
+
+  <data name="LangChangedTitle" xml:space="preserve"><value>Restart required</value></data>
+  <data name="LangChangedMessage" xml:space="preserve"><value>The new language will take effect after a restart. Restart now?</value></data>
+  <data name="YesButton" xml:space="preserve"><value>Yes</value></data>
+  <data name="NoButton" xml:space="preserve"><value>No</value></data>
+
+  <data name="MetaUserInstalledFont" xml:space="preserve"><value>User installed</value></data>
+
+  <data name="InstallFontMenu" xml:space="preserve"><value>Install for current user</value></data>
+  <data name="UninstallFontMenu" xml:space="preserve"><value>Uninstall</value></data>
+
+  <data name="InstallFontConfirmTitle" xml:space="preserve"><value>Install font</value></data>
+  <data name="InstallFontConfirmMessageFormat" xml:space="preserve"><value>Install "{0}" for the current user?</value></data>
+
+  <data name="UninstallFontConfirmTitle" xml:space="preserve"><value>Uninstall font</value></data>
+  <data name="UninstallFontConfirmMessageFormat" xml:space="preserve"><value>Uninstall "{0}" from the current user?</value></data>
+
+  <data name="FontAlreadyInstalledTitle" xml:space="preserve"><value>Font already installed</value></data>
+  <data name="FontAlreadyInstalledMessageFormat" xml:space="preserve"><value>A font file with the same name is already installed for the current user:&#xA;{0}&#xA;&#xA;Overwrite it?</value></data>
+
+  <data name="FontInstallFailedTitle" xml:space="preserve"><value>Install failed</value></data>
+  <data name="FontInstallFailedMessageFormat" xml:space="preserve"><value>Failed to install the font.&#xA;&#xA;{0}</value></data>
+
+  <data name="FontUninstallFailedTitle" xml:space="preserve"><value>Uninstall failed</value></data>
+  <data name="FontUninstallFailedMessage" xml:space="preserve"><value>Failed to uninstall the font.</value></data>
+
+  <data name="OkButton" xml:space="preserve"><value>OK</value></data>
+
+</root>

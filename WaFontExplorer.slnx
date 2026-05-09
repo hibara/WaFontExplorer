@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/WaFontExplorer.App/WaFontExplorer.App.csproj" />
+    <Project Path="src/WaFontExplorer.Fonts/WaFontExplorer.Fonts.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/WaFontExplorer.FontDump/WaFontExplorer.FontDump.csproj" />
+  </Folder>
+</Solution>

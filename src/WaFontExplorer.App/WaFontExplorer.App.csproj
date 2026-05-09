@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>WaFontExplorer.App</RootNamespace>
+    <AssemblyName>WaFontExplorer</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app-icon.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- Required by [LibraryImport] source generator (used in SecurityHardening.cs). -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+
+    <!-- Assembly metadata surfaced by AboutWindow. -->
+    <Product>WaFont Explorer</Product>
+    <Company>HiBARA Software, LLC</Company>
+    <Copyright>Copyright(C) 2026 HiBARA Software, LLC</Copyright>
+    <Version>1.0.0.0</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Embed the icon so Window.Icon can reference it via avares://. -->
+    <AvaloniaResource Include="Assets\app-icon.ico" />
+    <AvaloniaResource Include="Assets\app-icon-64.png" />
+    <AvaloniaResource Include="Assets\app-icon-80.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="11.2.8" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.2.8" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.2.8" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.2.8" />
+    <PackageReference Include="Avalonia.Controls.ColorPicker" Version="11.2.8" />
+    <PackageReference Include="Avalonia.Diagnostics" Version="11.2.8" Condition="'$(Configuration)' == 'Debug'" />
+
+    <!--
+      Pin transitive dependency to a non-vulnerable patch.
+      Avalonia 11.2.x's Avalonia.FreeDesktop still requires Tmds.DBus.Protocol
+      (>= 0.20.0), which is flagged by GHSA-xrw6-gwf8-vvr9 (D-Bus message
+      parsing DoS). The fix ships in 0.21.3 (and again in 0.92.0+); 0.21.3
+      is the minimum bump that resolves the advisory while staying
+      API-compatible with Avalonia 11.2.x.
+      Affects Linux runtime only; Windows/macOS don't use D-Bus.
+    -->
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.21.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WaFontExplorer.Fonts\WaFontExplorer.Fonts.csproj" />
+  </ItemGroup>
+
+</Project>

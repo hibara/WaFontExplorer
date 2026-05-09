@@ -1,0 +1,334 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:WaFontExplorer.App"
+        xmlns:r="using:WaFontExplorer.App.Resources"
+        x:Class="WaFontExplorer.App.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="{x:Static r:Strings.AppTitle}"
+        Icon="avares://WaFontExplorer/Assets/app-icon.ico"
+        Width="1200" Height="600"
+        MinWidth="900" MinHeight="400"
+        WindowStartupLocation="CenterScreen"
+        DragDrop.AllowDrop="True">
+
+    <Window.Styles>
+        <!--
+          Windows 11 / WinUI 3 NumberBox 風の NumericUpDown:
+          テキストボックス枠の内側に縦並びの小さなチェブロン (上下スピンボタン)
+          を配置する。ButtonSpinner の ControlTemplate を丸ごと差し替える。
+        -->
+        <!--
+          フォント一覧の ListBoxItem を Fluent 既定 (Padding 12,9 / MinHeight 32)
+          より詰める。アイテム間の縦余白を抑えて 1 画面に収まる件数を増やす狙い。
+          選択ハイライト矩形のサイズもこれに連動する。
+        -->
+        <Style Selector="ListBoxItem">
+            <Setter Property="Padding" Value="8,4,8,2" />
+            <Setter Property="MinHeight" Value="0" />
+        </Style>
+
+        <Style Selector="NumericUpDown /template/ ButtonSpinner#PART_Spinner">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <DataValidationErrors>
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="{TemplateBinding CornerRadius}">
+                            <!--
+                              内部 TextBox はスピンボタン分の右パディングを暗黙に
+                              持っているため、Grid で列を切るのではなく Panel で
+                              重ね置きし、ボタンを最上位に置く。
+                            -->
+                            <Panel>
+                                <ContentPresenter Name="PART_ContentPresenter"
+                                                  Content="{TemplateBinding Content}"
+                                                  ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                  Padding="{TemplateBinding Padding}"
+                                                  VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                  HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}" />
+                                <UniformGrid HorizontalAlignment="Right"
+                                             VerticalAlignment="Stretch"
+                                             Rows="2" Columns="1"
+                                             Width="28"
+                                             Margin="0,0,0,0"
+                                             IsVisible="{TemplateBinding ShowButtonSpinner}">
+                                    <RepeatButton Name="PART_IncreaseButton"
+                                                  Background="Transparent"
+                                                  BorderThickness="0"
+                                                  Padding="0"
+                                                  CornerRadius="0"
+                                                  MinWidth="28" MinHeight="14"
+                                                  HorizontalContentAlignment="Center"
+                                                  VerticalContentAlignment="Center"
+                                                  Focusable="False">
+                                        <Path Data="M 0 4 L 4 0 L 8 4"
+                                              Stroke="{TemplateBinding Foreground}"
+                                              StrokeThickness="1"
+                                              Stretch="None"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                                    </RepeatButton>
+                                    <RepeatButton Name="PART_DecreaseButton"
+                                                  Background="Transparent"
+                                                  BorderThickness="0"
+                                                  Padding="0"
+                                                  CornerRadius="2"
+                                                  MinWidth="28" MinHeight="14"
+                                                  HorizontalContentAlignment="Center"
+                                                  VerticalContentAlignment="Center"
+                                                  Focusable="False">
+                                        <Path Data="M 0 0 L 4 4 L 8 0"
+                                              Stroke="{TemplateBinding Foreground}"
+                                              StrokeThickness="1"
+                                              Stretch="None"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                                    </RepeatButton>
+                                </UniformGrid>
+                            </Panel>
+                        </Border>
+                    </DataValidationErrors>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+    </Window.Styles>
+
+    <Window.Resources>
+        <!-- Shared item template: same instance is bound from either pane,
+             so the favorite CheckBox naturally stays in sync. -->
+        <DataTemplate x:Key="FontItemTemplate" DataType="vm:FontItemViewModel">
+            <Grid ColumnDefinitions="Auto,*"
+                  Background="Transparent"
+                  DoubleTapped="OnFontItemDoubleTapped">
+                <Grid.ContextMenu>
+                    <!--
+                      右クリック: フォント名のクリップボードコピー。
+                      MenuItem.Click 経由でハンドラへ。Click イベントは sender が
+                      MenuItem だが、その DataContext は ContextMenu を貼った Grid
+                      経由で FontItemViewModel まで継承される。
+                    -->
+                    <ContextMenu x:DataType="vm:FontItemViewModel">
+                        <MenuItem Header="{x:Static r:Strings.CopyFamilyNameMenu}"
+                                  Click="OnCopyFamilyNameClick" />
+                        <MenuItem Header="{x:Static r:Strings.CopyFullNameMenu}"
+                                  Click="OnCopyFullNameClick" />
+                        <Separator IsVisible="{Binding HasInstallActions}" />
+                        <MenuItem Header="{x:Static r:Strings.InstallFontMenu}"
+                                  Click="OnInstallFontClick"
+                                  IsVisible="{Binding CanInstall}" />
+                        <MenuItem Header="{x:Static r:Strings.UninstallFontMenu}"
+                                  Click="OnUninstallFontClick"
+                                  IsVisible="{Binding CanUninstall}" />
+                    </ContextMenu>
+                </Grid.ContextMenu>
+                <CheckBox Grid.Column="0"
+                          IsChecked="{Binding IsFavorite, Mode=TwoWay}"
+                          VerticalAlignment="Top"
+                          Margin="0,4,8,0" />
+                <StackPanel Grid.Column="1">
+                    <!--
+                      LineHeight をフォント宣言値ではなく FontSize の固定倍率で
+                      明示し、装飾系フォント (例: 851マカポップ) のディセンダー
+                      が下端で切れるのを防ぐ。倍率は MainWindowViewModel の
+                      PreviewLineHeightFactor で集中管理。
+                    -->
+                    <TextBlock Text="{Binding Property.DisplayName}"
+                                   FontFamily="{Binding Family}"
+                                   FontSize="20"
+                                   LineHeight="{Binding Owner.FontNameLineHeight}"
+                                   Height="{Binding Owner.FontNameLineHeight}"/>
+                    <TextBlock Text="{Binding Owner.SampleText}"
+                               FontFamily="{Binding Family}"
+                               FontSize="{Binding Owner.FontSize}"
+                               LineHeight="{Binding Owner.PreviewLineHeight}"
+                               FontWeight="{Binding Owner.PreviewFontWeight}"
+                               FontStyle="{Binding Owner.PreviewFontStyle}"
+                               Foreground="{Binding Owner.PreviewForeground}"
+                               Background="{Binding Owner.PreviewBackground}"
+                               Padding="4,2,4,6"
+                               TextWrapping="NoWrap" />
+                    <TextBlock Text="{Binding DisplayDescription}"
+                               FontSize="11"
+                               Opacity="0.6" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Grid.IsSharedSizeScope="True">
+
+        <!-- Menu bar -->
+        <Menu Grid.Row="0">
+            <MenuItem Header="{x:Static r:Strings.FileMenu}">
+                <MenuItem Header="{x:Static r:Strings.FileExportFavoritesMenuItem}"
+                          Click="OnExportFavoritesClick" />
+                <MenuItem Header="{x:Static r:Strings.FileImportFavoritesMenuItem}"
+                          Click="OnImportFavoritesClick" />
+                <Separator />
+                <MenuItem Header="{x:Static r:Strings.FileResetPreviewMenuItem}"
+                          Click="OnResetPreviewClick" />
+                <Separator />
+                <MenuItem Header="{x:Static r:Strings.FileExitMenuItem}" Click="OnExitClick" />
+            </MenuItem>
+            <MenuItem Header="{x:Static r:Strings.HelpMenu}">
+                <MenuItem Header="{x:Static r:Strings.HelpLanguageMenu}">
+                    <MenuItem x:Name="LangAutoItem"
+                              Header="{x:Static r:Strings.LanguageAuto}"
+                              ToggleType="Radio"
+                              Click="OnLanguageAutoClick" />
+                    <MenuItem x:Name="LangEnItem"
+                              Header="{x:Static r:Strings.LanguageEnglish}"
+                              ToggleType="Radio"
+                              Click="OnLanguageEnglishClick" />
+                    <MenuItem x:Name="LangJaItem"
+                              Header="{x:Static r:Strings.LanguageJapanese}"
+                              ToggleType="Radio"
+                              Click="OnLanguageJapaneseClick" />
+                </MenuItem>
+                <MenuItem Header="{x:Static r:Strings.HelpThemeMenu}">
+                    <MenuItem x:Name="ThemeAutoItem"
+                              Header="{x:Static r:Strings.ThemeAuto}"
+                              ToggleType="Radio"
+                              Click="OnThemeAutoClick" />
+                    <MenuItem x:Name="ThemeLightItem"
+                              Header="{x:Static r:Strings.ThemeLight}"
+                              ToggleType="Radio"
+                              Click="OnThemeLightClick" />
+                    <MenuItem x:Name="ThemeDarkItem"
+                              Header="{x:Static r:Strings.ThemeDark}"
+                              ToggleType="Radio"
+                              Click="OnThemeDarkClick" />
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="{x:Static r:Strings.HelpAboutMenuItem}" Click="OnAboutClick" />
+            </MenuItem>
+        </Menu>
+
+        <!-- Row 1: Filter row -->
+        <Grid Grid.Row="1" Margin="12,4,12,2">
+            <Grid.ColumnDefinitions>
+                <!-- LeadingLabel: 行1と行2でラベル列の幅を共有して左端を揃える -->
+                <ColumnDefinition Width="Auto" SharedSizeGroup="LeadingLabel" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="{x:Static r:Strings.FilterLabel}" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBox Grid.Column="1"
+                     x:Name="FilterBox"
+                     Text="{Binding FilterText, Mode=TwoWay}"
+                     Watermark="{x:Static r:Strings.FilterWatermark}" />
+            <Button Grid.Column="2"
+                    Content="{x:Static r:Strings.ClearButton}"
+                    Click="OnClearFilterClick"
+                    Margin="4,0,0,0" />
+            <CheckBox Grid.Column="3"
+                      Content="{x:Static r:Strings.MonospaceCheckBox}"
+                      IsChecked="{Binding MonospaceOnly, Mode=TwoWay}"
+                      Margin="12,0,0,0" />
+            <CheckBox Grid.Column="4"
+                      Content="{x:Static r:Strings.JapaneseCheckBox}"
+                      IsChecked="{Binding JapaneseOnly, Mode=TwoWay}"
+                      Margin="8,0,0,0" />
+        </Grid>
+
+        <!-- Row 2: Preview controls row -->
+        <Grid Grid.Row="2" Margin="12,2,12,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" SharedSizeGroup="LeadingLabel" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Grid.Column="0" Text="{x:Static r:Strings.SampleLabel}" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <TextBox Grid.Column="1"
+                     Text="{Binding SampleText, Mode=TwoWay}" />
+            <ComboBox Grid.Column="2"
+                      ItemsSource="{Binding SamplePresets}"
+                      SelectedItem="{Binding SelectedSamplePreset, Mode=TwoWay}"
+                      DisplayMemberBinding="{Binding DisplayName}"
+                      Width="160"
+                      Margin="4,0,0,0" />
+            <TextBlock Grid.Column="3" Text="{x:Static r:Strings.SizeLabel}" VerticalAlignment="Center" Margin="12,0,4,0" />
+            <NumericUpDown Grid.Column="4"
+                           Value="{Binding FontSize, Mode=TwoWay}"
+                           Minimum="8"
+                           Maximum="200"
+                           Increment="1"
+                           Width="75" />
+            <TextBlock Grid.Column="5" Text="{x:Static r:Strings.StyleLabel}" VerticalAlignment="Center" Margin="12,0,4,0" />
+            <ComboBox Grid.Column="6"
+                      SelectedIndex="{Binding StyleIndex, Mode=TwoWay}"
+                      Width="140">
+                <ComboBoxItem Content="{x:Static r:Strings.StyleRegular}" />
+                <ComboBoxItem Content="{x:Static r:Strings.StyleBold}" />
+                <ComboBoxItem Content="{x:Static r:Strings.StyleItalic}" />
+                <ComboBoxItem Content="{x:Static r:Strings.StyleBoldItalic}" />
+            </ComboBox>
+            <TextBlock Grid.Column="7" Text="{x:Static r:Strings.ForegroundLabel}" VerticalAlignment="Center" Margin="12,0,4,0" />
+            <ColorPicker Grid.Column="8"
+                         IsAlphaEnabled="False"
+                         IsColorPreviewVisible="False"
+                         Color="{Binding PreviewForegroundColor, Mode=TwoWay}" />
+            <TextBlock Grid.Column="9" Text="{x:Static r:Strings.BackgroundLabel}" VerticalAlignment="Center" Margin="8,0,4,0" />
+            <ColorPicker Grid.Column="10"
+                         IsAlphaEnabled="False"
+                         IsColorPreviewVisible="False"
+                         Color="{Binding PreviewBackgroundColor, Mode=TwoWay}" />
+        </Grid>
+
+        <!-- Row 3: Two panes (Fonts | Splitter | Favorites) -->
+        <Grid Grid.Row="3"
+              x:Name="PaneGrid"
+              ColumnDefinitions="2*,Auto,*"
+              Margin="8,0,8,0">
+
+            <!-- Left pane: All fonts -->
+            <Grid Grid.Column="0" RowDefinitions="Auto,*">
+                <TextBlock Grid.Row="0"
+                           Text="{Binding FontCountTitle}"
+                           FontWeight="Bold"
+                           Margin="4,4,4,4" />
+                <ListBox Grid.Row="1"
+                         x:Name="FontList"
+                         ItemsSource="{Binding Fonts}"
+                         ItemTemplate="{StaticResource FontItemTemplate}"
+                         SelectionMode="Single"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+            </Grid>
+
+            <GridSplitter Grid.Column="1"
+                          Width="4"
+                          HorizontalAlignment="Stretch"
+                          Background="Transparent" />
+
+            <!-- Right pane: Favorites -->
+            <Grid Grid.Column="2" RowDefinitions="Auto,*">
+                <TextBlock Grid.Row="0"
+                           Text="{Binding FavoritesTitle}"
+                           FontWeight="Bold"
+                           Margin="4,4,4,4" />
+                <ListBox Grid.Row="1"
+                         ItemsSource="{Binding Favorites}"
+                         ItemTemplate="{StaticResource FontItemTemplate}"
+                         SelectionMode="Single"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
+            </Grid>
+        </Grid>
+
+        <!-- Row 4: Status bar -->
+        <TextBlock Grid.Row="4"
+                   Text=""
+                   Margin="12,4,12,4"
+                   Opacity="0.7" />
+    </Grid>
+</Window>

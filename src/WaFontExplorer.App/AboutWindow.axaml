@@ -1,0 +1,78 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:r="using:WaFontExplorer.App.Resources"
+        x:Class="WaFontExplorer.App.AboutWindow"
+        Title="{x:Static r:Strings.AboutWindowTitle}"
+        Icon="avares://WaFontExplorer/Assets/app-icon.ico"
+        Width="460" Height="320"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner">
+
+    <Grid RowDefinitions="Auto,*,Auto" Margin="20">
+
+        <!-- Header: icon (left) + product / version / copyright / link (right) -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="0,0,0,12">
+            <Border Grid.Column="0"
+                    BorderThickness="1"
+                    BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                    Width="80" Height="80"
+                    VerticalAlignment="Top"
+                    Margin="0,0,16,0">
+                <Image Source="avares://WaFontExplorer/Assets/app-icon-80.png"
+                       Width="80" Height="80" />
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                <TextBlock x:Name="ProductText"
+                           Foreground="#000000"
+                           FontSize="28"
+                           FontWeight="Bold" />
+                <TextBlock x:Name="VersionText"
+                           Foreground="#999999"
+                           FontSize="18"
+                           FontWeight="SemiBold"
+                           Margin="0,2,0,0" />
+                <TextBlock x:Name="CopyrightText"
+                           Foreground="#999999"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Margin="0,8,0,0" />
+                <HyperlinkButton x:Name="HomepageLink"
+                                 Click="OnHomepageClick"
+                                 Padding="0"
+                                 FontSize="12" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Credits -->
+        <Border Grid.Row="1"
+                BorderThickness="1"
+                BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                CornerRadius="4"
+                Padding="12">
+            <StackPanel Spacing="2">
+                <TextBlock FontWeight="SemiBold" 
+                           Foreground="#333333"
+                           Text="{x:Static r:Strings.AboutCreditsHeader}" />
+                <TextBlock TextWrapping="Wrap"
+                           Foreground="#666666"
+                           FontSize="12"
+                           Text="{x:Static r:Strings.AboutCreditsBody}" />
+                <HyperlinkButton x:Name="OriginalRepoLink"
+                                 Content="https://bitbucket.org/JunHosokawa/quickfontcomparer/"
+                                 Click="OnOriginalRepoClick"
+                                 Padding="0"
+                                 FontSize="12" />
+            </StackPanel>
+        </Border>
+
+        <!-- Close -->
+        <Button Grid.Row="2"
+                Content="{x:Static r:Strings.CloseButton}"
+                HorizontalAlignment="Right"
+                Click="OnCloseClick"
+                Margin="0,16,0,0"
+                MinWidth="80"
+                IsDefault="True"
+                IsCancel="True" />
+    </Grid>
+</Window>

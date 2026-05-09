@@ -1,0 +1,68 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:WaFontExplorer.App"
+        xmlns:r="using:WaFontExplorer.App.Resources"
+        x:Class="WaFontExplorer.App.DetailWindow"
+        x:DataType="vm:DetailWindowViewModel"
+        Title="{x:Static r:Strings.DetailWindowTitle}"
+        Icon="avares://WaFontExplorer/Assets/app-icon.ico"
+        Width="720" Height="420"
+        MinWidth="480" MinHeight="240">
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="8">
+
+        <!-- Font name -->
+        <TextBlock Grid.Row="0"
+                   Text="{Binding FontDescription}"
+                   FontWeight="Bold"
+                   Margin="4,4,4,4"
+                   TextWrapping="Wrap" />
+
+        <!-- Unicode codepoint input row -->
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,Auto,Auto" Margin="4,0,4,4">
+            <TextBlock Grid.Column="0"
+                       Text="{x:Static r:Strings.UnicodeLabel}"
+                       VerticalAlignment="Center"
+                       Margin="0,0,8,0" />
+            <TextBox Grid.Column="1"
+                     x:Name="UnicodeBox"
+                     Text="{Binding UnicodeHex, Mode=TwoWay}"
+                     Width="120"
+                     KeyDown="OnUnicodeKeyDown" />
+            <Button Grid.Column="2"
+                    Content="{x:Static r:Strings.InsertButton}"
+                    Click="OnInsertClick"
+                    Margin="6,0,0,0" />
+        </Grid>
+
+        <!--
+          Editable sample memo.
+          LineHeight は MainWindowViewModel.PreviewLineHeightFactor 経由で
+          算出した PreviewLineHeight に明示束縛し、フォント宣言メトリクスを
+          超えるグリフ（装飾系フォント等）が下で切れないよう余裕を持たせる。
+        -->
+        <TextBox Grid.Row="2"
+                 x:Name="SampleBox"
+                 Text="{Binding SampleText, Mode=TwoWay}"
+                 FontFamily="{Binding Family}"
+                 FontSize="{Binding FontSize}"
+                 LineHeight="{Binding PreviewLineHeight}"
+                 FontWeight="{Binding PreviewFontWeight}"
+                 FontStyle="{Binding PreviewFontStyle}"
+                 Foreground="{Binding PreviewForeground}"
+                 Background="{Binding PreviewBackground}"
+                 AcceptsReturn="True"
+                 TextWrapping="Wrap"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 Padding="6,0,6,0"
+                 Margin="0" />
+
+        <!-- Close button -->
+        <Button Grid.Row="3"
+                Content="{x:Static r:Strings.CloseButton}"
+                HorizontalAlignment="Right"
+                Click="OnCloseClick"
+                Margin="4,4,4,4"
+                MinWidth="80" />
+    </Grid>
+</Window>
