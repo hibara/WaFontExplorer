@@ -18,9 +18,17 @@
     <Product>WaFont Explorer</Product>
     <Company>HiBARA Software, LLC</Company>
     <Copyright>Copyright(C) 2026 HiBARA Software, LLC</Copyright>
-    <Version>1.0.0.1</Version>
-    <AssemblyVersion>1.0.0.1</AssemblyVersion>
-    <FileVersion>1.0.0.1</FileVersion>
+    <Version>1.0.0.2</Version>
+    <AssemblyVersion>1.0.0.2</AssemblyVersion>
+    <FileVersion>1.0.0.2</FileVersion>
+  
+    <AssemblyTitle>WaFontExplorer</AssemblyTitle>
+  
+    <Description>A font browser that excels at Japanese fonts, allowing you to compare and search installed fonts side by side, manage your favorites, and try out fonts via drag-and-drop.
+---
+インストール済みフォントを横並びで比較・検索、お気に入り管理やドラッグ&amp;ドロップでの試用にも対応した、 日本語フォントも得意なフォントブラウザー。</Description>
+  
+    <Authors>M.Hibara</Authors>
   </PropertyGroup>
 
   <ItemGroup>

@@ -16,6 +16,7 @@ public sealed class Win32FontEnumerator : IFontEnumerator
     private const int LF_FULLFACESIZE = 64;
 
     private const byte DEFAULT_CHARSET = 1;
+    private const byte SYMBOL_CHARSET = 2;
     private const byte FIXED_PITCH = 1;
 
     private const uint RASTER_FONTTYPE = 0x0001;
@@ -105,8 +106,12 @@ public sealed class Win32FontEnumerator : IFontEnumerator
 
                 var isMono = (elfex.elfLogFont.lfPitchAndFamily & FIXED_PITCH) != 0;
                 var isJapanese = (elfex.elfScript ?? string.Empty).Contains("日本", StringComparison.Ordinal);
+                // Wingdings / Symbol / Webdings 等の "シンボルフォント" は ASCII 部分が
+                // アイコンに置き換わっているため、ファミリー名そのまま描画すると判読不能。
+                // GDI 的には lfCharSet == SYMBOL_CHARSET (=2) で識別できる。
+                var isSymbol = elfex.elfLogFont.lfCharSet == SYMBOL_CHARSET;
 
-                collected.Add(new FontProperty(faceName, fullName, isMono, isJapanese));
+                collected.Add(new FontProperty(faceName, fullName, isMono, isJapanese, isSymbol));
                 return 1;
             }
 

@@ -74,7 +74,8 @@ public static class FontFileLoader
                 DisplayName: displayName,
                 RealName: fullName,
                 IsMonospace: DetectMonospace(typeface),
-                IsJapanese: DetectJapanese(typeface));
+                IsJapanese: DetectJapanese(typeface),
+                IsSymbolFont: DetectSymbolFont(typeface));
 
             return new LoadedFontFile(property, path, englishFullName);
         }
@@ -101,6 +102,18 @@ public static class FontFileLoader
             if (typeface.GetGlyph(cp) != 0) return true;
         }
         return false;
+    }
+
+    // OS/2 sFamilyClass の上位バイトが 12 ("Symbolic") のフォントを判定する。
+    // 詳細は SkiaFontEnumerator.DetectSymbolFont のコメント参照。
+    private const uint Os2Tag = 0x4F532F32; // "OS/2"
+    private const byte FamilyClassSymbolic = 12;
+
+    private static bool DetectSymbolFont(SKTypeface typeface)
+    {
+        var data = typeface.GetTableData(Os2Tag);
+        if (data is null || data.Length < 32) return false;
+        return data[30] == FamilyClassSymbolic;
     }
 }
 

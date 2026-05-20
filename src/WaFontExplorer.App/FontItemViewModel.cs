@@ -25,6 +25,17 @@ public sealed class FontItemViewModel : ViewModelBase
     public FontFamily Family { get; }
 
     /// <summary>
+    /// フォント名ラベルの描画用ファミリー。シンボルフォント
+    /// (Wingdings / Webdings / Symbol 等、<see cref="FontProperty.IsSymbolFont"/>=true)
+    /// については、自前フォントで描くとラベルがアイコンの羅列になって判読不能なので
+    /// 既定 UI フォントへフォールバックする。それ以外は <see cref="Family"/> と同じ。
+    /// サンプル TextBlock 側は引き続き <see cref="Family"/> を使い、本来のグリフを表示する。
+    /// </summary>
+    public FontFamily NameFamily => Property.IsSymbolFont
+        ? FontManager.Current.DefaultFontFamily
+        : Family;
+
+    /// <summary>
     /// 未インストールのフォントファイル（D&D 等で読み込んだもの）の場合は
     /// その物理ファイルパスが入る。インストール済みフォントなら null。
     /// </summary>
@@ -114,7 +125,10 @@ public sealed class FontItemViewModel : ViewModelBase
         // D&D 由来の場合は呼び出し側 (MainWindowViewModel.AddDroppedFont) が
         // DroppedFontCollection に登録済みの FontFamily を渡してくる。
         // インストール済みフォントなら従来どおり名前ベースで OS 解決させる。
-        Family = droppedFamily ?? new FontFamily(property.RealName);
+        // RealName は OpenType Full Name / GDI elfFullName で " Regular" 等の
+        // style suffix が付くことがあり、Avalonia/Skia のファミリー解決に失敗して
+        // 既定フォントへフォールバックする。ファミリー名 = DisplayName を渡す。
+        Family = droppedFamily ?? new FontFamily(property.DisplayName);
     }
 
     /// <summary>

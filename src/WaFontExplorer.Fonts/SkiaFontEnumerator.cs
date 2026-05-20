@@ -45,8 +45,9 @@ public sealed class SkiaFontEnumerator : IFontEnumerator
 
                 var isMono = DetectMonospace(typeface);
                 var isJp = DetectJapanese(typeface);
+                var isSymbol = DetectSymbolFont(typeface);
 
-                list.Add(new FontProperty(family, fullName, isMono, isJp));
+                list.Add(new FontProperty(family, fullName, isMono, isJp, isSymbol));
             }
         }
 
@@ -104,5 +105,20 @@ public sealed class SkiaFontEnumerator : IFontEnumerator
             if (typeface.GetGlyph(cp) != 0) return true;
         }
         return false;
+    }
+
+    // OS/2 テーブルの sFamilyClass (offset 30, int16 big-endian) の上位バイトが
+    // 12 のものは "Symbolic" 分類。Wingdings / Webdings / Symbol 等が該当し、
+    // ASCII にアイコングリフが割り当てられているためファミリー名そのままだと判読不能。
+    // <see href="https://learn.microsoft.com/typography/opentype/spec/ibmfc"/>
+    private const uint Os2Tag = 0x4F532F32; // "OS/2"
+    private const byte FamilyClassSymbolic = 12;
+
+    private static bool DetectSymbolFont(SKTypeface typeface)
+    {
+        var data = typeface.GetTableData(Os2Tag);
+        if (data is null || data.Length < 32) return false;
+        // sFamilyClass big-endian. 高位バイトがファミリー分類。
+        return data[30] == FamilyClassSymbolic;
     }
 }

@@ -7,7 +7,8 @@ public sealed record FontProperty(
     string DisplayName,
     string RealName,
     bool IsMonospace,
-    bool IsJapanese)
+    bool IsJapanese,
+    bool IsSymbolFont = false)
 {
     public bool DisplayIsReal => DisplayName == RealName;
 

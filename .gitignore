@@ -355,9 +355,8 @@ MigrationBackup/
 .claude/
 CLAUDE.md
 
-# Claude Code atomic write leftovers
-*.tmp.[0-9]*.[0-9]*
-*.cs.tmp.*
+# Claude Code が生成する一時ファイル
+*.tmp.*
 
 # Obsidean
 .obsidian/

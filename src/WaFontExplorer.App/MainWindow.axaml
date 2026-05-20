@@ -134,7 +134,7 @@
                       PreviewLineHeightFactor で集中管理。
                     -->
                     <TextBlock Text="{Binding Property.DisplayName}"
-                                   FontFamily="{Binding Family}"
+                                   FontFamily="{Binding NameFamily}"
                                    FontSize="20"
                                    LineHeight="{Binding Owner.FontNameLineHeight}"
                                    Height="{Binding Owner.FontNameLineHeight}"/>
